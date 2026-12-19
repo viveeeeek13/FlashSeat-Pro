@@ -1,8 +1,12 @@
 # FlashSeat Pro
 
-[Try the interactive demo](https://viveeeeek13.github.io/FlashSeat-Pro/) · [Integration tests](test.ts)
+[**Live demo**](https://flashseat-pro-viveeeeek13.onrender.com) · [Browser-only preview](https://viveeeeek13.github.io/FlashSeat-Pro/) · [Integration tests](test.ts)
 
 A concert ticketing app with 112 seats, timed reservations, a waiting room, test checkout and account-specific QR tickets.
+
+### Try the live app
+
+Choose **Sign in → Create an account**. Use a fictional email such as a unique name at example.org and a new demo-only password. Reserve a seat, try test checkout, and reopen My tickets after signing back in. Open a private window to see seat holds update live. The free server can take about a minute to wake up.
 
 ## Run with Docker Desktop
 
@@ -40,8 +44,7 @@ The local test sent 50 concurrent authenticated hold requests for one seat. One 
 
 ## Scope
 
-Local HTTP demo bound to loopback. Test payments move no money. QR codes are booking references without gate validation. Event statistics include seeded sales. Before public deployment, configure HTTPS and WSS, secure cookies, verified account recovery, abuse controls, backups, monitoring and a payment provider with verified webhooks.
-
+The hosted demo uses HTTPS, secure session cookies, WebSockets, Neon PostgreSQL and Render Key Value. The local service binds to loopback. Payments are simulated and tickets have no monetary value. Statistics include seeded sales. This demo has no email verification, password recovery or gate validation. Avoid entering personal information.
 
 ## Interactive preview
 
