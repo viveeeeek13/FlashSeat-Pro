@@ -46,3 +46,7 @@ Local HTTP demo bound to loopback. Test payments move no money. QR codes are boo
 ## Interactive preview
 
 GitHub Pages serves a browser-only sandbox from docs. Choose seats, reserve, simulate a payment decline or approval, and view the QR ticket. Reload to reset. No personal data is collected by the preview. Accounts, shared inventory, Redis and WebSockets require the full Docker stack. Run npm ci and npm run preview to regenerate the preview after UI changes.
+
+## Hosting configuration
+
+The app container accepts PORT, DATABASE_URL, REDIS_URL and PUBLIC_ORIGIN. Use a dedicated PostgreSQL database and Redis instance. Set PUBLIC_ORIGIN to the exact HTTPS origin at the reverse proxy to enable Secure cookies and validate WebSocket upgrades. Forward /live with WebSocket support. Keep credentials in the host's secret store.

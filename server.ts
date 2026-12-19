@@ -7,7 +7,9 @@ import {createClient} from 'redis'
 import {WebSocketServer} from 'ws'
 import QR from 'qrcode'
 
-const db=new Pool({database:'flash'})
+const publicOrigin=process.env.PUBLIC_ORIGIN && new URL(process.env.PUBLIC_ORIGIN).origin
+const secure=publicOrigin?.startsWith('https://')
+const db=new Pool(process.env.DATABASE_URL?{connectionString:process.env.DATABASE_URL}:{database:'flash'})
 await db.query(readFileSync('schema.sql','utf8'))
 const redis=createClient({url:process.env.REDIS_URL,disableOfflineQueue:true})
 const sub=redis.duplicate()
@@ -129,7 +131,7 @@ const server=createServer(async(req,res)=>{
   if(['/login','/register','/logout'].includes(path)){
    const next=path==='/logout'?'':await authenticate(path,input)
    if(token)await redis.del('session:'+token)
-   res.setHeader('Set-Cookie','flashpro='+next+'; HttpOnly; SameSite=Strict; Path=/; Max-Age='+(next?86400:0))
+   res.setHeader('Set-Cookie','flashpro='+next+'; HttpOnly; SameSite=Strict; Path=/; Max-Age='+(next?86400:0)+(secure?'; Secure':''))
    return json({ok:true})
   }
   if(!id&&path!=='/state')throw new Problem('Please sign in.',401)
@@ -147,7 +149,7 @@ const server=createServer(async(req,res)=>{
  }
 })
 server.on('upgrade',(req,socket,head)=>{
- if(req.url!=='/live'||req.headers.origin!=='http://'+req.headers.host)return socket.destroy()
+ if(req.url!=='/live'||req.headers.origin!==(publicOrigin||'http://'+req.headers.host))return socket.destroy()
  sockets.handleUpgrade(req,socket,head,s=>{s.on('error',()=>s.terminate());s.send('refresh')})
 })
 setInterval(async()=>{
@@ -156,4 +158,4 @@ setInterval(async()=>{
   if(freed.rowCount)await redis.publish('inventory','expired')
  }catch(e){console.error(e)}
 },1000)
-server.listen(4174,'0.0.0.0',()=>console.log('FlashSeat Pro ready'))
+server.listen(Number(process.env.PORT||4174),'0.0.0.0',()=>console.log('FlashSeat Pro ready'))

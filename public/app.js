@@ -100,7 +100,7 @@ $('credentials').onsubmit=async e=>{
  finally{$('submit').disabled=false}
 }
 function connect(){
- const socket=new WebSocket('ws://'+location.host+'/live')
+ const socket=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/live')
  socket.onopen=()=>$('live').textContent='● Live'
  let timer
  socket.onmessage=()=>{if(!timer)timer=setTimeout(()=>{timer=null;request()},100)}
