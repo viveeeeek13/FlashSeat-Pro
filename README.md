@@ -50,3 +50,7 @@ GitHub Pages serves a browser-only sandbox from docs. Choose seats, reserve, sim
 ## Hosting configuration
 
 The app container accepts PORT, DATABASE_URL, REDIS_URL and PUBLIC_ORIGIN. Use a dedicated PostgreSQL database and Redis instance. Set PUBLIC_ORIGIN to the exact HTTPS origin at the reverse proxy to enable Secure cookies and validate WebSocket upgrades. Forward /live with WebSocket support. Keep credentials in the host's secret store.
+
+### Free demo deployment
+
+The Render blueprint uses a free Docker web service and private Redis-compatible Key Value instance in Singapore. Supply DATABASE_URL as a secret in the Render dashboard using a dedicated Neon Free PostgreSQL project with TLS enabled. Never commit the URL. The app initializes its schema on startup. Render supplies the external origin. Health checks skip SQL and the expiration worker pauses without WebSocket clients so idle compute can sleep. Reservation checks still enforce expiry on access. Free services may cold-start or pause when quotas are reached.

@@ -1,0 +1,21 @@
+services:
+  - type: keyvalue
+    name: flashseat-pro-cache
+    region: singapore
+    plan: free
+    ipAllowList: []
+    maxmemoryPolicy: noeviction
+  - type: web
+    name: flashseat-pro-viveeeeek13
+    runtime: docker
+    region: singapore
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: flashseat-pro-cache
+          property: connectionString

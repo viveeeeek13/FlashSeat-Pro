@@ -7,9 +7,11 @@ import {createClient} from 'redis'
 import {WebSocketServer} from 'ws'
 import QR from 'qrcode'
 
-const publicOrigin=process.env.PUBLIC_ORIGIN && new URL(process.env.PUBLIC_ORIGIN).origin
+const origin=process.env.PUBLIC_ORIGIN || process.env.RENDER_EXTERNAL_URL
+const publicOrigin=origin && new URL(origin).origin
 const secure=publicOrigin?.startsWith('https://')
 const db=new Pool(process.env.DATABASE_URL?{connectionString:process.env.DATABASE_URL}:{database:'flash'})
+db.on('error',e=>console.error('Idle PostgreSQL connection closed',e.name))
 await db.query(readFileSync('schema.sql','utf8'))
 const redis=createClient({url:process.env.REDIS_URL,disableOfflineQueue:true})
 const sub=redis.duplicate()
@@ -112,6 +114,7 @@ const server=createServer(async(req,res)=>{
   res.end(JSON.stringify(value))
  }
  try{
+  if(path==='/health')return json({ready:redis.isReady && sub.isReady},redis.isReady && sub.isReady?200:503)
   if(['/','/app.js','/style.css'].includes(path)){
    res.setHeader('Content-Type',path==='/'?'text/html; charset=utf-8':path.endsWith('js')?'text/javascript':'text/css')
    return res.end(readFileSync('public'+(path==='/'?'/index.html':path)))
@@ -154,6 +157,7 @@ server.on('upgrade',(req,socket,head)=>{
 })
 setInterval(async()=>{
  try{
+  if(!sockets.clients.size)return
   const freed=await db.query('UPDATE seats SET owner=NULL,expires=NULL WHERE expires<='+clock)
   if(freed.rowCount)await redis.publish('inventory','expired')
  }catch(e){console.error(e)}
