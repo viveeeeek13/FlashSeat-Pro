@@ -1,0 +1,36 @@
+services:
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: flash
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U flash -h localhost"]
+      interval: 2s
+      retries: 20
+  redis:
+    image: redis:7.2.11-alpine
+    healthcheck:
+      test: ["CMD","redis-cli","ping"]
+      interval: 2s
+      retries: 20
+  app:
+    build: .
+    ports:
+      - "127.0.0.1:${PORT:-4174}:4174"
+    environment:
+      PGHOST: db
+      PGUSER: flash
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      REDIS_URL: redis://redis:6379
+      CAPACITY: ${CAPACITY:-100}
+      HOLD_MS: ${HOLD_MS:-300000}
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+volumes:
+  pgdata:

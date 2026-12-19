@@ -1,0 +1,30 @@
+{
+  "name": "flashseat-pro",
+  "version": "2.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --experimental-strip-types test.ts",
+    "start": "node --experimental-strip-types server.ts",
+    "check": "tsc --noEmit --strict --target es2022 --module nodenext --skipLibCheck server.ts test.ts",
+    "preview": "node build-preview.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@types/node": "^22.20.8",
+    "@types/pg": "^8.23.1",
+    "@types/qrcode": "^1.5.6",
+    "@types/ws": "^8.18.2",
+    "pg": "^8.23.1",
+    "qrcode": "^1.5.4",
+    "redis": "^6.4.0",
+    "typescript": "^7.1.2",
+    "ws": "^8.23.4"
+  },
+  "type": "module",
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}
